@@ -1,3 +1,5 @@
+//hassanali
+//bscs26036
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
