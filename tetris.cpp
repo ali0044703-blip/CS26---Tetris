@@ -1,23 +1,113 @@
-//hassanali
-//bscs26036
+// hassan ali
+// bscs26036
 #include "picture.h"
 #include "helper.h"
+#include "raylib.h"
 #include <iostream>
+#include <cstdlib>
+#include <ctime>
+
 using namespace std;
 
-Picture img; // Draw everything into this Picture and display() will show it in a window.
+Picture img;
 
+int rows = 20;
+int cols = 10;
+int cellsize = 25;
+
+int startx = 100;
+int starty = 60;
+// Draw one pixel
+void setpixel(int x, int y, int r, int g, int b) {
+
+    if (x >= 0 && x < img.W && y >= 0 && y < img.H) {
+
+        img.pic[y][x][0] = r;
+        img.pic[y][x][1] = g;
+        img.pic[y][x][2] = b;
+    }
+}
+
+// Clear screen
+void clearscreen() {
+
+    int y = 0;
+
+    while (y < img.H) {
+
+        int x = 0;
+
+        while (x < img.W) {
+
+            setpixel(x, y, 20, 20, 20);
+
+            x++;
+        }
+
+        y++;
+    }
+}
+// Draw board
+void drawboard() {
+
+    int row = 0;
+
+    while (row < rows) {
+
+        int col = 0;
+
+        while (col < cols) {
+
+            int x = startx + col * cellsize;
+            int y = starty + row * cellsize;
+
+            int a = 0;
+
+            while (a < cellsize) {
+
+                int b = 0;
+
+                while (b < cellsize) {
+
+                    if (a == 0 || b == 0) {
+                        setpixel(x + b, y + a, 100, 100, 100);
+                    }
+                    else {
+                        setpixel(x + b, y + a, 128, 128, 128);
+                    }
+
+                    b++;
+                }
+
+                a++;
+            }
+
+            col++;
+        }
+
+        row++;
+    }
+}
+// Main function
 int main() {
-    img.W = 300;
-    img.H = 600;
 
-    cout << "Q: quit\n";
+    img.W = 500;
+    img.H = 670;
+
+
+    cout << "Q     = Quit" << endl;
+
+    clearscreen();
 
     while (display(img, 60)) {
+
         if (is_key_pressed('Q')) {
-            close_display();   // display() returns false next time, so the loop ends
+            close_display();
         }
-        // Your game goes here.
+
+        
+
+        drawboard();
     }
 
     return 0;
