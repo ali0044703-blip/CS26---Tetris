@@ -3,7 +3,7 @@
 #include "helper.h"
 #include "raylib.h"
 #include <vector>
-
+#include"stats.h"
 static bool g_window_open = false;   // window currently open
 static bool g_window_closed = false; // window was closed: display() must not reopen it
 static int g_fps = 60;
@@ -107,6 +107,7 @@ bool display(Picture& img, int fps) {
     if (g_texture.id != 0) {
         DrawTexture(g_texture, 0, 0, WHITE);
     }
+    drawstats();//for visual stats
     EndDrawing();   // also reads new mouse/keyboard input
 
     if (WindowShouldClose()) {

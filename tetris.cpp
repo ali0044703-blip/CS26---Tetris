@@ -6,17 +6,19 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
-
+#include "stats.h"
 using namespace std;
-
 Picture img;
-
 int rows = 20;
 int cols = 10;
 int cellsize = 25;
 
-int startx = 100;
-int starty = 60;
+int startx = 70;
+int starty = 50;
+int score = 0;
+int highscore = 0;
+int level = 1;
+int totallines = 0;
 // Draw one pixel
 void setpixel(int x, int y, int r, int g, int b) {
 
@@ -27,7 +29,6 @@ void setpixel(int x, int y, int r, int g, int b) {
         img.pic[y][x][2] = b;
     }
 }
-
 // Clear screen
 void clearscreen() {
 
@@ -92,7 +93,7 @@ void drawboard() {
 int main() {
 
     img.W = 500;
-    img.H = 670;
+    img.H = 600;
 
 
     cout << "Q     = Quit" << endl;
@@ -100,13 +101,9 @@ int main() {
     clearscreen();
 
     while (display(img, 60)) {
-
         if (is_key_pressed('Q')) {
             close_display();
         }
-
-        
-
         drawboard();
     }
 
