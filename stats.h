@@ -8,5 +8,6 @@ extern int totallines;
 
 void drawstats();
 void updatescore(int linescleared);
-
+void drawmenu();
+void drawinstructions();
 #endif

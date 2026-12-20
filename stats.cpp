@@ -35,4 +35,33 @@ void updatescore(int linescleared) {
         highscore = score;
     }
 }
+void drawmenu() {
 
+    DrawText("TETRIS GAME", 115, 100, 45, GOLD);
+
+    DrawText("HIGH SCORE", 175, 190, 25, WHITE);
+    DrawText(TextFormat("%d", highscore), 225, 225, 30, YELLOW);
+
+    DrawRectangle(150, 300, 200, 50, DARKGREEN);
+    DrawText("START GAME", 180, 315, 20, WHITE);
+
+    DrawRectangle(150, 370, 200, 50, DARKBLUE);
+    DrawText("INSTRUCTIONS", 165, 385, 20, WHITE);
+
+    DrawRectangle(150, 440, 200, 50, MAROON);
+    DrawText("EXIT", 225, 455, 20, WHITE);
+}
+
+void drawinstructions() {
+
+    DrawText("INSTRUCTIONS", 120, 100, 35, GOLD);
+
+    DrawText("LEFT ARROW  - Move Left", 100, 200, 20, WHITE);
+    DrawText("RIGHT ARROW - Move Right", 100, 240, 20, WHITE);
+    DrawText("DOWN ARROW  - Move Down", 100, 280, 20, WHITE);
+    DrawText("UP ARROW    - Rotate", 100, 320, 20, WHITE);
+    DrawText("Q           - Quit", 100, 360, 20, WHITE);
+
+    DrawRectangle(150, 440, 200, 50, DARKBLUE);
+    DrawText("BACK", 220, 455, 20, WHITE);
+}

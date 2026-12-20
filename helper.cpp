@@ -62,7 +62,7 @@ static void sync_texture(const Picture& img) {
     g_tex_h = h;
 }
 
-bool display(Picture& img, int fps,bool gameover) {
+bool display(Picture& img, int fps,bool gameover,int screen) {
     if (g_window_closed) return false;
 
     int w = clamp_int(img.W, 100, 1000);
@@ -107,13 +107,23 @@ bool display(Picture& img, int fps,bool gameover) {
     if (g_texture.id != 0) {
         DrawTexture(g_texture, 0, 0, WHITE);
     }
-    if (gameover == true) {
-        DrawRectangle(100, 260, 300, 220, DARKGRAY);
+    if (gameover == true && screen==2) {
+        DrawRectangle(100, 260, 300, 280, DARKGRAY);
         DrawText("GAME OVER", 145, 300, 35, RED);
-        DrawRectangle(150, 400, 200, 50, BLUE);
-        DrawText("RESTART GAME", 165, 415, 20, WHITE);
+        DrawRectangle(150, 390, 200, 50, BLUE);
+        DrawText("RESTART GAME", 165, 405, 20, WHITE);
+        DrawRectangle(150, 460, 200, 50, MAROON);
+        DrawText("EXIT", 225, 475, 20, WHITE);
     }
-    drawstats();//for visual stats
+    if (screen == 0) {
+        drawmenu();
+    }
+    else if (screen == 1) {
+        drawinstructions();
+    }
+    else if (screen == 2) {
+        drawstats();
+    }
     EndDrawing();   // also reads new mouse/keyboard input
 
     if (WindowShouldClose()) {

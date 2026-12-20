@@ -35,6 +35,7 @@ bool gameover = false;
 double falltime = 0;
 int automaticrows = 0;
 int fixcolor[20][10] = { 0 };
+int screen = 0;
 //loadhihest score
 void loadhighest() {
     ifstream  filein("highestscore.txt");
@@ -597,28 +598,36 @@ void grayTint(Picture& img)
         y++;
     }
 }
+
 // Main function
+
 int main() {
 
     img.W = 500;
     img.H = 600;
 
     srand(time(0));
-
+    //cout << "LEFT ARROW  = Move left" << endl;
+    //cout << "RIGHT ARROW = Move right" << endl;
+    //cout << "DOWN ARROW  = Move down" << endl;
+    //cout << "UP ARROW    = Rotate" << endl;
+    //cout << "Q           = Quit" << endl;
     clearscreen();
     loadhighest();
-    newblock();
 
-    cout << "LEFT ARROW  = Move left" << endl;
-    cout << "RIGHT ARROW = Move right" << endl;
-    cout << "DOWN ARROW  = Move down" << endl;
-    cout << "UP ARROW    = Rotate" << endl;
-    cout << "Q           = Quit" << endl;
+    screen = 0;
 
-    while (display(img, 60,gameover)) {
+    while (display(img, 60, gameover,screen)) {
 
-        // Restart button click
-        if (gameover == true) {
+        if (is_key_pressed(KEY_Q)) {
+            close_display();
+            break;
+        }
+
+        // MENU SCREEN
+        if (screen == 0) {
+
+            clearscreen();
 
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 
@@ -626,31 +635,80 @@ int main() {
                 int mousey = GetMouseY();
 
                 if (mousex >= 150 && mousex <= 350 &&
-                    mousey >= 400 && mousey <= 450) {
+                    mousey >= 300 && mousey <= 350) {
 
                     restartgame();
+                    screen = 2;
+                }
+                else if (mousex >= 150 && mousex <= 350 &&
+                    mousey >= 370 && mousey <= 420) {
+
+                    screen = 1;
+                }
+                else if (mousex >= 150 && mousex <= 350 &&
+                    mousey >= 440 && mousey <= 490) {
+
+                    close_display();
+                    break;
                 }
             }
         }
-        if (is_key_pressed(KEY_Q)) {
-            close_display();
-            break;
+
+        // INSTRUCTIONS SCREEN
+        else if (screen == 1) {
+
+            clearscreen();
+
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+
+                int mousex = GetMouseX();
+                int mousey = GetMouseY();
+
+                if (mousex >= 150 && mousex <= 350 &&
+                    mousey >= 440 && mousey <= 490) {
+
+                    screen = 0;
+                }
+            }
         }
 
-        // Redraw everything every frame
-        clearscreen();
+        // GAME SCREEN
+        else if (screen == 2) {
 
-        drawboard();
+            if (gameover == true) {
 
-        drawplacedblocks();
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 
-        if (gameover == false) {
-            drawblock();
+                    int mousex = GetMouseX();
+                    int mousey = GetMouseY();
+
+                    if (mousex >= 150 && mousex <= 350 &&
+                        mousey >= 390 && mousey <= 440) {
+
+                        restartgame();
+                    }
+                    else if (mousex >= 150 && mousex <= 350 &&
+                        mousey >= 460 && mousey<=510) {
+                        close_display();
+                        break;
+                    }
+
+                }
+            }
+
+            clearscreen();
+            drawboard();
+            drawplacedblocks();
+
+            if (gameover == false) {
+                drawblock();
+            }
+            else {
+                grayTint(img);
+            }
+
+            move();
         }
-        else {
-            grayTint(img);
-        }
-        move();
     }
 
     return 0;
