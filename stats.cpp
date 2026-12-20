@@ -13,21 +13,26 @@ void drawstats() {
     DrawText(TextFormat("%d", totallines), 350, 390, 25, YELLOW);
 }
 void updatescore(int linescleared) {
-    if (linescleared == 1 || linescleared == 2) {
+
+    if (linescleared == 1) {
         score += 100;
     }
-    else if (linescleared == 3 || linescleared == 4) {
-        score += 250;
+    else if (linescleared == 2) {
+        score += 300;
     }
-    else if (linescleared == 5 || linescleared == 6 || linescleared == 7 || linescleared == 8) {
-        score += 450;
+    else if (linescleared == 3) {
+        score += 500;
     }
-    else {
-        score += 550;
+    else if (linescleared == 4) {
+        score += 800;
     }
+
     totallines += linescleared;
+
     level = (totallines / 10) + 1;
+
     if (score > highscore) {
         highscore = score;
     }
 }
+

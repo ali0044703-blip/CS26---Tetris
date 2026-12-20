@@ -1,24 +1,103 @@
+
 // hassan ali
 // bscs26036
+
 #include "picture.h"
 #include "helper.h"
 #include "raylib.h"
+#include "stats.h"
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
-#include "stats.h"
+
 using namespace std;
+
 Picture img;
+
 int rows = 20;
 int cols = 10;
 int cellsize = 25;
 
 int startx = 70;
 int starty = 50;
+
 int score = 0;
 int highscore = 0;
 int level = 1;
 int totallines = 0;
+
+int currentshape = 0;
+int activerow = 0;
+int activecol = 3;
+
+bool occupiedcell[20][10] = { 0 };
+bool gameover = false;
+double falltime = 0;
+int automaticrows = 0;
+// Original shapes
+int shapes[7][4][4] = {
+
+    // I block
+    {
+        { 0,0,0,0 },
+        { 1,1,1,1 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    // O block
+    {
+        { 0,1,1,0 },
+        { 0,1,1,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    // T block
+    {
+        { 0,1,0,0 },
+        { 1,1,1,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    // S block
+    {
+        { 0,1,1,0 },
+        { 1,1,0,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    // Z block
+    {
+        { 1,1,0,0 },
+        { 0,1,1,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    // J block
+    {
+        { 1,0,0,0 },
+        { 1,1,1,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    // L block
+    {
+        { 0,0,1,0 },
+        { 1,1,1,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    }
+};
+
+// Current shape (can be rotated without changing original shapes)
+int currentblock[4][4] = { 0 };
+
+
 // Draw one pixel
 void setpixel(int x, int y, int r, int g, int b) {
 
@@ -29,6 +108,8 @@ void setpixel(int x, int y, int r, int g, int b) {
         img.pic[y][x][2] = b;
     }
 }
+
+
 // Clear screen
 void clearscreen() {
 
@@ -48,6 +129,8 @@ void clearscreen() {
         y++;
     }
 }
+
+
 // Draw board
 void drawboard() {
 
@@ -89,26 +172,437 @@ void drawboard() {
         row++;
     }
 }
+
+
+// Check whether a shape can move to a position
+bool canmove(int testblock[4][4], int newrow, int newcol) {
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            if (testblock[row][col] == 1) {
+
+                int boardrow = newrow + row;
+                int boardcol = newcol + col;
+
+                if (boardrow < 0 || boardrow >= rows ||
+                    boardcol < 0 || boardcol >= cols) {
+
+                    return false;
+                }
+
+                if (occupiedcell[boardrow][boardcol] == true) {
+                    return false;
+                }
+            }
+
+            col++;
+        }
+
+        row++;
+    }
+
+    return true;
+}
+
+
+// Draw active block
+void drawblock() {
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            if (currentblock[row][col] == 1) {
+
+                int x = startx + (activecol + col) * cellsize;
+                int y = starty + (activerow + row) * cellsize;
+
+                int a = 0;
+
+                while (a < cellsize) {
+
+                    int b = 0;
+
+                    while (b < cellsize) {
+
+                        if (a == 0 || b == 0) {
+                            setpixel(x + b, y + a, 255, 255, 255);
+                        }
+                        else {
+                            setpixel(x + b, y + a, 0, 200, 200);
+                        }
+
+                        b++;
+                    }
+
+                    a++;
+                }
+            }
+
+            col++;
+        }
+
+        row++;
+    }
+}
+
+
+// Rotate block clockwise
+void rotateblock() {
+
+    int newblock[4][4] = { 0 };
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            newblock[col][3 - row] = currentblock[row][col];
+
+            col++;
+        }
+
+        row++;
+    }
+
+    // Rotate only if the new position is valid
+    if (canmove(newblock, activerow, activecol)) {
+
+        row = 0;
+
+        while (row < 4) {
+
+            int col = 0;
+
+            while (col < 4) {
+
+                currentblock[row][col] = newblock[row][col];
+
+                col++;
+            }
+
+            row++;
+        }
+    }
+}
+
+
+// Save block on the board
+void save() {
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            if (currentblock[row][col] == 1) {
+
+                int boardrow = activerow + row;
+                int boardcol = activecol + col;
+
+                occupiedcell[boardrow][boardcol] = true;
+            }
+
+            col++;
+        }
+
+        row++;
+    }
+}
+
+
+// Clear completed horizontal lines
+int clearfullrows() {
+
+    int linescleared = 0;
+
+    int row = rows - 1;
+
+    while (row >= 0) {
+
+        bool fullrow = true;
+
+        int col = 0;
+
+        while (col < cols) {
+
+            if (occupiedcell[row][col] == false) {
+                fullrow = false;
+                break;
+            }
+
+            col++;
+        }
+
+        if (fullrow == true) {
+
+            linescleared++;
+
+            // Move every row above down by one
+            int r = row;
+
+            while (r > 0) {
+
+                col = 0;
+
+                while (col < cols) {
+
+                    occupiedcell[r][col] = occupiedcell[r - 1][col];
+
+                    col++;
+                }
+
+                r--;
+            }
+
+            // Empty the top row
+            col = 0;
+
+            while (col < cols) {
+
+                occupiedcell[0][col] = false;
+
+                col++;
+            }
+
+            // Check the same row again
+        }
+        else {
+
+            row--;
+        }
+    }
+
+    return linescleared;
+}
+
+
+// Draw already placed blocks
+void drawplacedblocks() {
+
+    int row = 0;
+
+    while (row < rows) {
+
+        int col = 0;
+
+        while (col < cols) {
+
+            if (occupiedcell[row][col] == true) {
+
+                int x = startx + col * cellsize;
+                int y = starty + row * cellsize;
+
+                int a = 0;
+
+                while (a < cellsize) {
+
+                    int b = 0;
+
+                    while (b < cellsize) {
+
+                        if (a == 0 || b == 0) {
+                            setpixel(x + b, y + a, 255, 255, 255);
+                        }
+                        else {
+                            setpixel(x + b, y + a, 0, 200, 255);
+                        }
+
+                        b++;
+                    }
+
+                    a++;
+                }
+            }
+
+            col++;
+        }
+
+        row++;
+    }
+}
+
+
+// Generate a new random block
+void newblock() {
+
+    currentshape = rand() % 7;
+
+    // Copy original shape into currentblock
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            currentblock[row][col] = shapes[currentshape][row][col];
+
+            col++;
+        }
+
+        row++;
+    }
+
+    activerow = 0;
+    activecol = 3;
+
+    // Check whether the new block can appear
+    if (!canmove(currentblock, activerow, activecol)) {
+
+        gameover = true;
+
+        cout << "GAME OVER!" << endl;
+    }
+}
+
+
+// Lock current block and generate another one
+void lockblock() {
+    score += automaticrows * 10;
+
+    if (score > highscore) {
+        highscore = score;
+    }
+
+    automaticrows = 0;
+
+    save();
+
+    int linescleared = clearfullrows();
+
+    updatescore(linescleared);
+
+    newblock();
+}
+
+
+// Move block
+
+void move() {
+
+    if (gameover == true) {
+        return;
+    }
+
+    // Move left
+    if (is_key_pressed(KEY_LEFT)) {
+
+        if (canmove(currentblock, activerow, activecol - 1)) {
+            activecol--;
+        }
+    }
+
+    // Move right
+    if (is_key_pressed(KEY_RIGHT)) {
+
+        if (canmove(currentblock, activerow, activecol + 1)) {
+            activecol++;
+        }
+    }
+
+    // Rotate
+    if (is_key_pressed(KEY_UP)) {
+        rotateblock();
+    }
+
+    // Manual downward movement
+    if (is_key_pressed(KEY_DOWN)) {
+
+        if (canmove(currentblock, activerow + 1, activecol)) {
+
+            activerow++;
+
+            score += 5;
+
+            if (score > highscore) {
+                highscore = score;
+            }
+        }
+        else {
+            lockblock();
+        }
+
+        falltime = get_time();
+    }
+    // Automatic downward movement
+    if (get_time() - falltime >= 0.5 && gameover == false) {
+
+        if (canmove(currentblock, activerow + 1, activecol)) {
+
+            activerow++;
+
+            automaticrows++;
+        }
+        else {
+            lockblock();
+        }
+
+        falltime = get_time();
+    }
+}
+
+
+
 // Main function
 int main() {
 
     img.W = 500;
     img.H = 600;
 
-
-    cout << "Q     = Quit" << endl;
+    srand(time(0));
 
     clearscreen();
 
+    newblock();
+
+    cout << "LEFT ARROW  = Move left" << endl;
+    cout << "RIGHT ARROW = Move right" << endl;
+    cout << "DOWN ARROW  = Move down" << endl;
+    cout << "UP ARROW    = Rotate" << endl;
+    cout << "Q           = Quit" << endl;
+
     while (display(img, 60)) {
-        if (is_key_pressed('Q')) {
+
+        if (is_key_pressed(KEY_Q)) {
             close_display();
+            break;
         }
+
+        // Redraw everything every frame
+        clearscreen();
+
         drawboard();
+
+        drawplacedblocks();
+
+        if (gameover == false) {
+            drawblock();
+        }
+
+        move();
     }
 
     return 0;
 }
+
 
 
 /*
