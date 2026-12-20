@@ -29,7 +29,7 @@ void updatescore(int linescleared) {
 
     totallines += linescleared;
 
-    level = (totallines / 10) + 1;
+    level = (totallines / 6) + 1;
 
     if (score > highscore) {
         highscore = score;

@@ -19,7 +19,7 @@ struct Position {
 // times per second. Returns false once the window is closed (X button or
 // close_display()). Use it as the condition of your main loop:
 //     while (display(img, 60)) { ... }
-bool display(Picture& img, int fps = 60);
+bool display(Picture& img, int fps ,bool gameover);
 
 // Closes the window. After this, display() returns false.
 void close_display();

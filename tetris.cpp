@@ -9,7 +9,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
-
+#include <fstream>
 using namespace std;
 
 Picture img;
@@ -34,6 +34,23 @@ bool occupiedcell[20][10] = { 0 };
 bool gameover = false;
 double falltime = 0;
 int automaticrows = 0;
+int fixcolor[20][10] = { 0 };
+//loadhihest score
+void loadhighest() {
+    ifstream  filein("highestscore.txt");
+    if (filein.is_open()) {
+        filein >> highscore;
+        filein.close();
+    }
+}
+//savehighest
+void savescore() {
+    ofstream fileout("highestscore.txt");
+    if (fileout.is_open()) {
+        fileout << highscore;
+        fileout.close();
+    }
+}
 // Original shapes
 int shapes[7][4][4] = {
 
@@ -93,11 +110,8 @@ int shapes[7][4][4] = {
         { 0,0,0,0 }
     }
 };
-
 // Current shape (can be rotated without changing original shapes)
 int currentblock[4][4] = { 0 };
-
-
 // Draw one pixel
 void setpixel(int x, int y, int r, int g, int b) {
 
@@ -108,8 +122,6 @@ void setpixel(int x, int y, int r, int g, int b) {
         img.pic[y][x][2] = b;
     }
 }
-
-
 // Clear screen
 void clearscreen() {
 
@@ -129,8 +141,6 @@ void clearscreen() {
         y++;
     }
 }
-
-
 // Draw board
 void drawboard() {
 
@@ -172,8 +182,6 @@ void drawboard() {
         row++;
     }
 }
-
-
 // Check whether a shape can move to a position
 bool canmove(int testblock[4][4], int newrow, int newcol) {
 
@@ -209,8 +217,16 @@ bool canmove(int testblock[4][4], int newrow, int newcol) {
 
     return true;
 }
-
-
+//eachblock color
+int blockcolors[7][3] = {
+    { 0, 255, 255 },
+    { 255, 255, 0 },
+    { 160, 0, 255 },
+    { 0, 255, 0 },
+    { 255, 0, 0 },
+    { 0, 0, 255 },
+    { 255, 140, 0 }
+};
 // Draw active block
 void drawblock() {
 
@@ -239,7 +255,7 @@ void drawblock() {
                             setpixel(x + b, y + a, 255, 255, 255);
                         }
                         else {
-                            setpixel(x + b, y + a, 0, 200, 200);
+                            setpixel(x + b, y + a, blockcolors[currentshape][0], blockcolors[currentshape][1], blockcolors[currentshape][2]);
                         }
 
                         b++;
@@ -255,8 +271,6 @@ void drawblock() {
         row++;
     }
 }
-
-
 // Rotate block clockwise
 void rotateblock() {
 
@@ -298,8 +312,6 @@ void rotateblock() {
         }
     }
 }
-
-
 // Save block on the board
 void save() {
 
@@ -317,6 +329,7 @@ void save() {
                 int boardcol = activecol + col;
 
                 occupiedcell[boardrow][boardcol] = true;
+                fixcolor[boardrow][boardcol] = currentshape;
             }
 
             col++;
@@ -325,8 +338,6 @@ void save() {
         row++;
     }
 }
-
-
 // Clear completed horizontal lines
 int clearfullrows() {
 
@@ -391,8 +402,6 @@ int clearfullrows() {
 
     return linescleared;
 }
-
-
 // Draw already placed blocks
 void drawplacedblocks() {
 
@@ -421,7 +430,7 @@ void drawplacedblocks() {
                             setpixel(x + b, y + a, 255, 255, 255);
                         }
                         else {
-                            setpixel(x + b, y + a, 0, 200, 255);
+                            setpixel(x + b, y + a, blockcolors[fixcolor[row][col]][0], blockcolors[fixcolor[row][col]][1], blockcolors[fixcolor[row][col]][2]);
                         }
 
                         b++;
@@ -437,8 +446,6 @@ void drawplacedblocks() {
         row++;
     }
 }
-
-
 // Generate a new random block
 void newblock() {
 
@@ -472,58 +479,69 @@ void newblock() {
         cout << "GAME OVER!" << endl;
     }
 }
+void restartgame() {
 
-
-// Lock current block and generate another one
-void lockblock() {
-    score += automaticrows * 10;
-
-    if (score > highscore) {
-        highscore = score;
-    }
-
+    score = 0;
+    level = 1;
+    totallines = 0;
     automaticrows = 0;
 
-    save();
+    gameover = false;
+    falltime = get_time();
 
-    int linescleared = clearfullrows();
+    int row = 0;
 
-    updatescore(linescleared);
+    while (row < rows) {
+
+        int col = 0;
+
+        while (col < cols) {
+
+            occupiedcell[row][col] = false;
+            fixcolor[row][col] = 0;
+
+            col++;
+        }
+
+        row++;
+    }
 
     newblock();
 }
-
-
+// Lock current block and generate another one
+void lockblock() {
+    score += automaticrows;
+    automaticrows = 0;
+    save();
+    int linescleared = clearfullrows();
+    updatescore(linescleared);
+    if (score > highscore) {
+        highscore = score;
+        savescore();
+    }
+    newblock();
+}
 // Move block
-
 void move() {
 
     if (gameover == true) {
         return;
     }
-
-    // Move left
     if (is_key_pressed(KEY_LEFT)) {
 
         if (canmove(currentblock, activerow, activecol - 1)) {
             activecol--;
         }
     }
-
-    // Move right
     if (is_key_pressed(KEY_RIGHT)) {
 
         if (canmove(currentblock, activerow, activecol + 1)) {
             activecol++;
         }
     }
-
-    // Rotate
     if (is_key_pressed(KEY_UP)) {
         rotateblock();
     }
-
-    // Manual downward movement
     if (is_key_pressed(KEY_DOWN)) {
 
         if (canmove(currentblock, activerow + 1, activecol)) {
@@ -534,6 +552,7 @@ void move() {
 
             if (score > highscore) {
                 highscore = score;
+                savescore();
             }
         }
         else {
@@ -542,8 +561,8 @@ void move() {
 
         falltime = get_time();
     }
-    // Automatic downward movement
-    if (get_time() - falltime >= 0.5 && gameover == false) {
+    double speed = 0.5 / level;
+    if (get_time() - falltime >= speed && gameover == false) {
 
         if (canmove(currentblock, activerow + 1, activecol)) {
 
@@ -558,9 +577,26 @@ void move() {
         falltime = get_time();
     }
 }
+//tint for background
+void grayTint(Picture& img)
+{
+    int y = 0;
 
+    while (y < img.H)
+    {
+        int x = 0;
 
+        while (x < img.W)
+        {
+            img.pic[y][x][0] = img.pic[y][x][0] * 0.4;
+            img.pic[y][x][1] = img.pic[y][x][1] * 0.4;
+            img.pic[y][x][2] = img.pic[y][x][2] * 0.4;
+            x++;
+        }
 
+        y++;
+    }
+}
 // Main function
 int main() {
 
@@ -570,7 +606,7 @@ int main() {
     srand(time(0));
 
     clearscreen();
-
+    loadhighest();
     newblock();
 
     cout << "LEFT ARROW  = Move left" << endl;
@@ -579,8 +615,23 @@ int main() {
     cout << "UP ARROW    = Rotate" << endl;
     cout << "Q           = Quit" << endl;
 
-    while (display(img, 60)) {
+    while (display(img, 60,gameover)) {
 
+        // Restart button click
+        if (gameover == true) {
+
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+
+                int mousex = GetMouseX();
+                int mousey = GetMouseY();
+
+                if (mousex >= 150 && mousex <= 350 &&
+                    mousey >= 400 && mousey <= 450) {
+
+                    restartgame();
+                }
+            }
+        }
         if (is_key_pressed(KEY_Q)) {
             close_display();
             break;
@@ -596,7 +647,9 @@ int main() {
         if (gameover == false) {
             drawblock();
         }
-
+        else {
+            grayTint(img);
+        }
         move();
     }
 
