@@ -112,7 +112,7 @@ bool display(Picture& img, int fps,bool gameover,int screen) {
         DrawText("GAME OVER", 145, 300, 35, RED);
         DrawRectangle(150, 390, 200, 50, BLUE);
         DrawText("RESTART GAME", 165, 405, 20, WHITE);
-        DrawRectangle(150, 460, 200, 50, MAROON);
+        DrawRectangle(150, 460, 200, 5cd0, MAROON);
         DrawText("EXIT", 225, 475, 20, WHITE);
     }
     if (screen == 0) {
